@@ -1,0 +1,48 @@
+gitlabUrl: https://gitlab.com/
+concurrent: 2
+checkInterval: 15
+
+image:
+  registry: registry.internal.example.com:8082
+  image: gitlab/gitlab-runner
+
+rbac:
+  create: true
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 350m
+    memory: 256Mi
+
+nodeSelector:
+  node-role.kubernetes.io/workers: ""
+tolerations:
+  - key: node-role.kubernetes.io/workers
+    operator: Exists
+    effect: NoSchedule
+
+runners:
+  secret: gitlab-runner-token
+  config: |
+    [[runners]]
+      output_limit = 8192
+      [runners.kubernetes]
+        image = "registry.internal.example.com:8082/library/alpine:3.20"
+        helper_image = "registry.internal.example.com:8082/gitlab/gitlab-runner-helper:x86_64-v17.9.0"
+        privileged = false
+        cpu_limit = "1000m"
+        memory_limit = "1024Mi"
+        helper_memory_limit = "256Mi"
+        [runners.kubernetes.node_selector]
+          "node-role.kubernetes.io/workers" = ""
+        [[runners.kubernetes.volumes.secret]]
+          name = "registry-ci-dockerconfig"
+          mount_path = "/run/secrets/registry-docker"
+          read_only = true
+        [[runners.kubernetes.volumes.secret]]
+          name = "ci-secrets"
+          mount_path = "/run/secrets/ci"
+          read_only = true

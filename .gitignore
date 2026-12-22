@@ -1,0 +1,14 @@
+# Secrets & CI artifacts
+coverage.out
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.secret
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/
+*.swp

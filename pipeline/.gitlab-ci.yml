@@ -1,0 +1,122 @@
+# Zero-Trust CI Pipeline
+#   1. test          -> gofmt / go vet / go test + helm lint
+#   2. build         -> remote BuildKit single build (linux/amd64) -> OCI registry
+#   3. scan          -> Trivy container CVE scan
+#   4. publish-chart -> package & push immutable OCI Helm chart
+#
+# Zero-Trust invariant: CI has NO write credentials to the GitOps repository.
+
+include:
+  - local: templates/go.gitlab-ci.yml
+  - local: templates/buildkit.gitlab-ci.yml
+  - local: templates/trivy.gitlab-ci.yml
+  - local: templates/helm-oci.gitlab-ci.yml
+
+stages:
+  - test
+  - build
+  - scan
+  - publish-chart
+
+variables:
+  REGISTRY_HOST: registry.internal.example.com
+  DOCKERHUB_PROXY: ${REGISTRY_HOST}:8082
+  GHCR_PROXY: ${REGISTRY_HOST}:8086
+  GOPROXY: https://${REGISTRY_HOST}/repository/go-proxy
+  IMAGE_REPO: ${REGISTRY_HOST}:8087/platform-app
+  CHART_OCI_REPO: ${REGISTRY_HOST}:8088/charts
+  GO_VERSION: "1.24-alpine"
+  VERSION_PREFIX: "1.0"
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_MESSAGE =~ /\[skip ci\]/
+      when: never
+    - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+/
+      variables:
+        IMAGE_TAG: ${CI_COMMIT_TAG#v}
+        CHART_VERSION: ${CI_COMMIT_TAG#v}
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      variables:
+        IMAGE_TAG: mr-${CI_MERGE_REQUEST_IID}-${CI_COMMIT_SHORT_SHA}
+        CHART_VERSION: 0.0.0-mr.${CI_MERGE_REQUEST_IID}
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+      variables:
+        IMAGE_TAG: ${VERSION_PREFIX}.${CI_PIPELINE_IID}
+        CHART_VERSION: ${VERSION_PREFIX}.${CI_PIPELINE_IID}
+
+default:
+  tags: [k8s-runner]
+  interruptible: true
+  retry:
+    max: 1
+    when: [runner_system_failure, stuck_or_timeout_failure, scheduler_failure]
+
+go:fmt-vet:
+  extends: .go-fmt-vet
+  rules:
+    - if: $CI_COMMIT_TAG
+    - changes:
+        - "**/*.go"
+        - go.mod
+        - go.sum
+        - templates/go.gitlab-ci.yml
+
+go:test:
+  extends: .go-test
+  rules:
+    - if: $CI_COMMIT_TAG
+    - changes:
+        - "**/*.go"
+        - go.mod
+        - go.sum
+        - templates/go.gitlab-ci.yml
+
+chart:lint:
+  extends: .helm-chart-lint
+  rules:
+    - if: $CI_COMMIT_TAG
+    - changes:
+        - chart/**/*
+        - templates/helm-oci.gitlab-ci.yml
+
+image:build:
+  extends: .buildkit-build
+  needs:
+    - job: go:fmt-vet
+      optional: true
+    - job: go:test
+      optional: true
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      variables:
+        BUILD_PUSH: "false"
+
+image:trivy:
+  extends: .trivy-scan
+  needs: ["image:build"]
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - "**/*.go"
+        - go.mod
+        - go.sum
+        - docker/Dockerfile
+        - templates/trivy.gitlab-ci.yml
+
+chart:publish:
+  extends: .helm-chart-publish
+  needs:
+    - job: chart:lint
+      optional: true
+    - job: image:build
+    - job: image:trivy
+      optional: true
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -1,0 +1,17 @@
+.go-fmt-vet:
+  stage: test
+  image: ${DOCKERHUB_PROXY}/library/golang:${GO_VERSION}
+  script:
+    - test -z "$(gofmt -l .)"
+    - go vet ./...
+
+.go-test:
+  stage: test
+  image: ${DOCKERHUB_PROXY}/library/golang:${GO_VERSION}
+  script:
+    - go test -v -race -covermode=atomic -coverprofile=coverage.out ./...
+  artifacts:
+    when: always
+    paths:
+      - coverage.out
+    expire_in: 7 days

@@ -1,0 +1,19 @@
+.buildkit-build:
+  stage: build
+  image:
+    name: ${DOCKERHUB_PROXY}/moby/buildkit:v0.16.0
+    entrypoint: [""]
+  variables:
+    BUILDKIT_HOST: tcp://buildkitd.buildkit.svc:1234
+    DOCKER_CONFIG: /run/secrets/registry-docker
+    BUILD_PUSH: "true"
+  script:
+    - |
+      OUTPUT="type=image,name=${IMAGE_REPO}:${IMAGE_TAG},push=${BUILD_PUSH}"
+      buildctl build \
+        --frontend dockerfile.v0 \
+        --local context=. \
+        --local dockerfile=docker \
+        --opt platform=linux/amd64 \
+        --opt build-arg:BASE_REGISTRY=${DOCKERHUB_PROXY} \
+        --output "${OUTPUT}"

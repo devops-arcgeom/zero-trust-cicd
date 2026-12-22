@@ -1,0 +1,22 @@
+.helm-chart-lint:
+  stage: test
+  image:
+    name: ${DOCKERHUB_PROXY}/alpine/helm:3.16.4
+    entrypoint: [""]
+  script:
+    - helm dependency build chart
+    - helm lint chart
+    - helm template ci-check chart > /dev/null
+
+.helm-chart-publish:
+  stage: publish-chart
+  image:
+    name: ${DOCKERHUB_PROXY}/alpine/helm:3.16.4
+    entrypoint: [""]
+  script:
+    - |
+      REGISTRY_USER="$(cat /run/secrets/ci/registry_user)"
+      REGISTRY_PASS="$(cat /run/secrets/ci/registry_pass)"
+      echo "${REGISTRY_PASS}" | helm registry login "${REGISTRY_HOST}:8088" -u "${REGISTRY_USER}" --password-stdin
+      helm package chart --version "${CHART_VERSION}" --app-version "${IMAGE_TAG}" -d /tmp/charts
+      helm push "/tmp/charts/"*.tgz "oci://${CHART_OCI_REPO}"

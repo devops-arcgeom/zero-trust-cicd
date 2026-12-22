@@ -1,0 +1,11 @@
+.trivy-scan:
+  stage: scan
+  image:
+    name: ${DOCKERHUB_PROXY}/aquasec/trivy:0.56.2
+    entrypoint: [""]
+  variables:
+    DOCKER_CONFIG: /run/secrets/registry-docker
+    TRIVY_NO_PROGRESS: "true"
+  script:
+    - trivy image --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed "${IMAGE_REPO}:${IMAGE_TAG}"
+  allow_failure: true
