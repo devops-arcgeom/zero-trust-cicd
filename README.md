@@ -46,12 +46,12 @@
 
 Separates **artifact creation (CI)** from **cluster deployment (GitOps)**. Every image and OCI Helm chart is built once, scanned by Trivy, and promoted across environments without rebuilding.
 
-| Challenge | Before | **After (Measured Impact)** |
-| :--- | :--- | :--- |
-| **Slow Monolithic Runs** | Every edit runs full build + tests | **~60% faster builds** via BuildKit cache &amp; path-scoped DAG |
-| **Over-Privileged CI** | CI holds SSH keys to prod GitOps repo | **0 GitOps write keys** — CI publishes artifacts only |
-| **Privileged Job Pods** | Docker-in-Docker exposes host nodes | **0 privileged job pods** — isolated remote BuildKit |
-| **Rebuild Drift** | Separate builds for dev, stage, prod | **1x immutable build** promoted across all environments |
+| Area | Result |
+| :--- | :--- |
+| **Slow Monolithic Runs** | **~60% faster builds** via BuildKit cache &amp; path-scoped DAG |
+| **Over-Privileged CI** | **0 GitOps write keys** — CI publishes artifacts only |
+| **Privileged Job Pods** | **0 privileged job pods** — isolated remote BuildKit |
+| **Rebuild Drift** | **1x immutable build** promoted across all environments |
 
 > 🚀 Topic: **delivery** — feeds directly into **[gitops-flux-canary →](https://github.com/devops-arcgeom/gitops-flux-canary)**.
 
@@ -60,26 +60,15 @@ Separates **artifact creation (CI)** from **cluster deployment (GitOps)**. Every
 <a id="features"></a>
 ## ✨ Key Features
 
-<table>
-<tr>
-<td valign="top" width="50%">
-
 ### ⚡ Fast Supply Chain
 * **4 reusable templates** for Go tests, BuildKit, Trivy, and OCI Helm publish
 * **MR dry-run builds** verify Dockerfile without polluting registries
 * **Persistent cache PVC** with automatic garbage collection cap
 
-</td>
-<td valign="top" width="50%">
-
 ### 🔐 Hardened Runtime
 * **Static Go binary** (CGO disabled, embedded tzdata) running as UID 10001
 * **Trivy CVE gate** checking HIGH and CRITICAL vulnerabilities
 * **Vault + ESO v1** mounting read-only registry credentials into runners
-
-</td>
-</tr>
-</table>
 
 ---
 
@@ -92,7 +81,7 @@ Separates **artifact creation (CI)** from **cluster deployment (GitOps)**. Every
 4. **Publish immutable OCI chart** — pushes matching SemVer chart for FluxCD to reconcile.
 
 ```mermaid
-flowchart LR
+flowchart TD
     GIT["MR / main / Tag"] --> TEST["1 · test\nGo + Helm Lint"] --> BUILD["2 · build\nRemote BuildKit"] --> SCAN["3 · scan\nTrivy CVE"] --> PUB["4 · publish-chart\nOCI Helm Registry"]
 ```
 
@@ -101,47 +90,21 @@ flowchart LR
 <a id="security"></a>
 ## 🛡️ Security &amp; Reliability
 
-<table>
-<tr>
-<td valign="top" width="50%">
-
-### 🚫 Zero GitOps Write Access
-Compromised CI jobs cannot modify production manifests or bypass PR review.
-
-</td>
-<td valign="top" width="50%">
-
-### 🔒 NetworkPolicy Isolation
-BuildKit port 1234 accepts connections strictly from the ci-runner namespace.
-
-</td>
-</tr>
-<tr>
-<td valign="top" width="50%">
-
-### 👤 Non-Privileged Job Pods
-Runner pods execute without privileged kernel capabilities.
-
-</td>
-<td valign="top" width="50%">
-
-### 🧱 Immutable Static Image
-ALLOW_ONCE tags, non-root UID 10001, and zero runtime package installs.
-
-</td>
-</tr>
-</table>
+* **🚫 Zero GitOps Write Access** — Compromised CI jobs cannot modify production manifests or bypass PR review.
+* **🔒 NetworkPolicy Isolation** — BuildKit port 1234 accepts connections strictly from the ci-runner namespace.
+* **👤 Non-Privileged Job Pods** — Runner pods execute without privileged kernel capabilities.
+* **🧱 Immutable Static Image** — ALLOW_ONCE tags, non-root UID 10001, and zero runtime package installs.
 
 ---
 
 <a id="deploy"></a>
 ## 🚀 Quick Start
 
-| Step | Component | Key Check |
-| :-: | :--- | :--- |
-| **1** | manifests/buildkitd.yaml | buildctl debug workers lists linux/amd64 |
-| **2** | manifests/runner-values.yaml | Runner online with tag k8s-runner |
-| **3** | pipeline/.gitlab-ci.yml | Path-scoped DAG passes on MR &amp; main |
+| Step | Details |
+| :--- | :--- |
+| **1 · manifests/buildkitd.yaml** | buildctl debug workers lists linux/amd64 |
+| **2 · manifests/runner-values.yaml** | Runner online with tag k8s-runner |
+| **3 · pipeline/.gitlab-ci.yml** | Path-scoped DAG passes on MR &amp; main |
 
 <details>
 <summary>📋 <b>View Deployment Commands</b></summary>

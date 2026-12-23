@@ -46,12 +46,12 @@
 
 Отделяет **сборку артефактов (CI)** от **деплоя в кластер (GitOps)**. Каждый образ и OCI Helm-чарт собирается один раз, проверяется Trivy и продвигается по окружениям без пересборки.
 
-| Задача | Было | **Стало (измеримый эффект)** |
-| :--- | :--- | :--- |
-| **Медленный монолит** | Любая правка гоняет всё подряд | **~60% быстрее сборка** (кэш BuildKit + DAG по путям) |
-| **Избыточные права CI** | SSH-ключ от prod GitOps в раннере | **0 ключей GitOps в CI** — только публикация артефактов |
-| **Privileged job-поды** | Docker-in-Docker открывает ноды | **0 privileged job-подов** — удалённый BuildKit |
-| **Дрифт пересборок** | Разные образы для dev/stage/prod | **1x неизменяемая сборка** на все окружения |
+| Направление | Результат |
+| :--- | :--- |
+| **Медленный монолит** | **~60% быстрее сборка** (кэш BuildKit + DAG по путям) |
+| **Избыточные права CI** | **0 ключей GitOps в CI** — только публикация артефактов |
+| **Privileged job-поды** | **0 privileged job-подов** — удалённый BuildKit |
+| **Дрифт пересборок** | **1x неизменяемая сборка** на все окружения |
 
 > 🚀 Тег: **delivery** — напрямую питает **[gitops-flux-canary →](https://github.com/devops-arcgeom/gitops-flux-canary/blob/main/README.ru.md)**.
 
@@ -60,26 +60,15 @@
 <a id="features"></a>
 ## ✨ Ключевые возможности
 
-<table>
-<tr>
-<td valign="top" width="50%">
-
 ### ⚡ Быстрая поставка
 * **4 переиспользуемых шаблона:** тесты Go, BuildKit, Trivy и публикация OCI Helm
 * **Dry-run в MR** проверяет Dockerfile без засорения registry
 * **Постоянный PVC кэша** с автоматической очисткой (GC)
 
-</td>
-<td valign="top" width="50%">
-
 ### 🔐 Защищённый runtime
 * **Статический Go-бинарник** (без CGO, со встроенным tzdata) под UID 10001
 * **Контроль Trivy CVE** на уязвимости уровней HIGH и CRITICAL
 * **Vault + ESO v1** монтируют read-only доступы к registry в раннер
-
-</td>
-</tr>
-</table>
 
 ---
 
@@ -92,7 +81,7 @@
 4. **Публикация неизменяемого OCI-чарта** — выгружает SemVer-чарт для подхвата FluxCD.
 
 ```mermaid
-flowchart LR
+flowchart TD
     GIT["MR / main / Tag"] --> TEST["1 · test\nGo + Helm Lint"] --> BUILD["2 · build\nRemote BuildKit"] --> SCAN["3 · scan\nTrivy CVE"] --> PUB["4 · publish-chart\nOCI Helm Registry"]
 ```
 
@@ -101,47 +90,21 @@ flowchart LR
 <a id="security"></a>
 ## 🛡️ Безопасность и надёжность
 
-<table>
-<tr>
-<td valign="top" width="50%">
-
-### 🚫 Ноль прав записи в GitOps
-Даже скомпрометированный job не изменит prod-манифесты в обход ревью.
-
-</td>
-<td valign="top" width="50%">
-
-### 🔒 Изоляция NetworkPolicy
-Порт 1234 у BuildKit принимает подключения строго из namespace ci-runner.
-
-</td>
-</tr>
-<tr>
-<td valign="top" width="50%">
-
-### 👤 Unprivileged job-поды
-Сборочные задачи выполняются без повышенных привилегий ядра.
-
-</td>
-<td valign="top" width="50%">
-
-### 🧱 Неизменяемый образ
-Теги ALLOW_ONCE, non-root UID 10001 и ноль установок пакетов в runtime.
-
-</td>
-</tr>
-</table>
+* **🚫 Ноль прав записи в GitOps** — Даже скомпрометированный job не изменит prod-манифесты в обход ревью.
+* **🔒 Изоляция NetworkPolicy** — Порт 1234 у BuildKit принимает подключения строго из namespace ci-runner.
+* **👤 Unprivileged job-поды** — Сборочные задачи выполняются без повышенных привилегий ядра.
+* **🧱 Неизменяемый образ** — Теги ALLOW_ONCE, non-root UID 10001 и ноль установок пакетов в runtime.
 
 ---
 
 <a id="deploy"></a>
 ## 🚀 Быстрый старт
 
-| Шаг | Компонент | Проверка |
-| :-: | :--- | :--- |
-| **1** | manifests/buildkitd.yaml | buildctl debug workers показывает linux/amd64 |
-| **2** | manifests/runner-values.yaml | Раннер online с тегом k8s-runner |
-| **3** | pipeline/.gitlab-ci.yml | DAG по путям проходит на MR и main |
+| Шаг | Описание |
+| :--- | :--- |
+| **1 · manifests/buildkitd.yaml** | buildctl debug workers показывает linux/amd64 |
+| **2 · manifests/runner-values.yaml** | Раннер online с тегом k8s-runner |
+| **3 · pipeline/.gitlab-ci.yml** | DAG по путям проходит на MR и main |
 
 <details>
 <summary>📋 <b>Показать команды развёртывания</b></summary>
