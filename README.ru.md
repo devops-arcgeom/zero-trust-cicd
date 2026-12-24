@@ -3,7 +3,7 @@
 </div>
 
 <div align="left">
-  ⬅️ Назад к <a href="https://github.com/devops-arcgeom/devops-arcgeom/blob/main/README.ru.md#track-c"><b>DevOps-портфолио</b></a> &nbsp;·&nbsp; <b>Тег:</b> delivery &nbsp;·&nbsp; <a href="https://github.com/devops-arcgeom/helm-platform-charts/blob/main/README.ru.md"><b>helm-platform-charts</b></a> &nbsp;·&nbsp; <a href="https://github.com/devops-arcgeom/gitops-flux-canary/blob/main/README.ru.md"><b>gitops-flux-canary</b></a>
+  ⬅️ Назад к <a href="https://github.com/devops-uz-support/devops-uz-support/blob/main/README.ru.md#track-c"><b>DevOps-портфолио</b></a> &nbsp;·&nbsp; <b>Тег:</b> delivery &nbsp;·&nbsp; <a href="https://github.com/devops-uz-support/helm-platform-charts/blob/main/README.ru.md"><b>helm-platform-charts</b></a> &nbsp;·&nbsp; <a href="https://github.com/devops-uz-support/gitops-flux-canary/blob/main/README.ru.md"><b>gitops-flux-canary</b></a>
 </div>
 
 <div align="center">
@@ -34,7 +34,7 @@
 <p>
   <a href="#deploy"><img src="https://img.shields.io/badge/%F0%9F%9A%80%20БЫСТРЫЙ%20СТАРТ-0066FF?style=for-the-badge" alt="Быстрый старт" /></a>
   <a href="pipeline/.gitlab-ci.yml"><img src="https://img.shields.io/badge/СМОТРЕТЬ%20ПАЙПЛАЙН-181717?style=for-the-badge&logo=gitlab&logoColor=white" alt="Смотреть пайплайн" /></a>
-  <a href="https://github.com/devops-arcgeom/devops-arcgeom/blob/main/README.ru.md#projects"><img src="https://img.shields.io/badge/%E2%AC%85%20ВСЕ%20РЕПО-10B981?style=for-the-badge" alt="Все репо" /></a>
+  <a href="https://github.com/devops-uz-support/devops-uz-support/blob/main/README.ru.md#projects"><img src="https://img.shields.io/badge/%E2%AC%85%20ВСЕ%20РЕПО-10B981?style=for-the-badge" alt="Все репо" /></a>
 </p>
 
 </div>
@@ -53,7 +53,7 @@
 | **Privileged job-поды** | **0 privileged job-подов** — удалённый BuildKit |
 | **Дрифт пересборок** | **1x неизменяемая сборка** на все окружения |
 
-> 🚀 Тег: **delivery** — напрямую питает **[gitops-flux-canary →](https://github.com/devops-arcgeom/gitops-flux-canary/blob/main/README.ru.md)**.
+> 🚀 Тег: **delivery** — напрямую питает **[gitops-flux-canary →](https://github.com/devops-uz-support/gitops-flux-canary/blob/main/README.ru.md)**.
 
 ---
 
@@ -180,15 +180,15 @@ zero-trust-cicd/
 <div align="center">
 
 <p>
-  <a href="https://github.com/devops-arcgeom/devops-arcgeom/blob/main/README.ru.md#track-c">🏠 <b>Назад к портфолио</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/devops-arcgeom/helm-platform-charts/blob/main/README.ru.md"><b>helm-platform-charts</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/devops-arcgeom/gitops-flux-canary/blob/main/README.ru.md"><b>gitops-flux-canary</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/devops-uz-support/devops-uz-support/blob/main/README.ru.md#track-c">🏠 <b>Назад к портфолио</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/devops-uz-support/helm-platform-charts/blob/main/README.ru.md"><b>helm-platform-charts</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/devops-uz-support/gitops-flux-canary/blob/main/README.ru.md"><b>gitops-flux-canary</b></a> &nbsp;·&nbsp;
   <a href="#deploy">запуск</a> &nbsp;·&nbsp;
   <a href="#security">безопасность</a> &nbsp;·&nbsp;
   <a href="#faq">faq</a>
 </p>
 
-<p><b>Часть <a href="https://github.com/devops-arcgeom/devops-arcgeom/blob/main/README.ru.md">DevOps-портфолио</a> — Тег: delivery.</b></p>
+<p><b>Часть <a href="https://github.com/devops-uz-support/devops-uz-support/blob/main/README.ru.md">DevOps-портфолио</a> — Тег: delivery.</b></p>
 
 <p><sub>#CICD &nbsp;·&nbsp; #GitLabCI &nbsp;·&nbsp; #BuildKit &nbsp;·&nbsp; #Trivy &nbsp;·&nbsp; #ZeroTrust</sub></p>
 
